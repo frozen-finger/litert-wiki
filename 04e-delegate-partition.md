@@ -266,6 +266,10 @@ bool Subgraph::IsFullyDelegated() const {
 
 最后回到 [ADD 实验](05-reading-lab.md)：先走不启用默认 Delegate 的版本，再打开相应后端对照。两次应算出同样结果，但要看执行计划才能知道实际调用了谁。
 
+代理节点执行成功之后，还要区分当前消费者是谁：同一 Delegate 继续使用时，Runtime 不强制回读；CPU 或另一 Delegate 消费标记为 stale 的输入时，则会经缓冲句柄取数据。模型对外输出还会在 Interpreter 层再做一次可读性检查。详见 [Invoke 的输入检查](04f-interpreter-invoke.md#2-进内核前输入可读输出缓冲与取消检查)和 [输出回读](04f-interpreter-invoke.md#6-子图成功不等于输出已可由-cpu-读取)。
+
+反过来把一个模型节点展开成一组基础节点的情况，见 [StableHLO Composite](04g-interpreter-composite.md#1-模型里的分解不等于-delegate-的分区)。
+
 ## 源码导航
 
 代码对照版本：LiteRT [`e3c11f0`](https://github.com/google-ai-edge/LiteRT/tree/e3c11f0d0e7ec02ecb6fd4ee872d5ee569402f62)；流程块是按固定版本整理的阅读稿；可以点对应行号看完整实现。
