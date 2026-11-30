@@ -545,3 +545,5 @@ Interpreter:
 2. `SetInputs/SetOutputs` 对照这个运行时子图的 Tensor 表做索引检查，然后移动到 `inputs_` / `outputs_`。这里只保存整数，不建立 `LiteRtTensor` 对象引用，也不分配张量数据。接下来 Builder 才 `ParseTensors()`，然后 `ParseNodes()`。
 3. `Interpreter::inputs()` / `outputs()` 返回**主子图**的列表引用，可在 `AllocateTensors()` 之前读取；`typed_input_tensor<T>(i)` 则先用 I/O 位置 `i` 查到 Tensor 编号，再用编号访问张量。使用前先确认 `i` 未越界，不要把 Tensor 编号直接传给这个 typed I/O 接口。
 4. 例如主图 `inputs=[3,7]`、`outputs=[9]`：输入位置 0/1 对应 T3/T7，输出位置 0 对应 T9。[第五篇的对照实验](05-reading-lab.md#21-把-io-位置和-tensor-编号分开)把这两个下标分开验证。若按 Signature 名称调用，则走所选 Signature 对应的子图和名称映射，见 [Signature、Metadata 与 Delegate 入口](03c-interpreter-nodes.md#3-signaturemetadata-与-delegate-入口)。
+
+构建结束时，这张索引表不会指向「已经算好的数据」。继续读 [AllocateTensors](04b-interpreter-prepare.md#0-从-builder-到-allocatetensors)看哪些数据地址在准备阶段才落实，以及 [Invoke 的输出回读](04f-interpreter-invoke.md#6-子图成功不等于输出已可由-cpu-读取)如何使用同一份 `outputs()`。
