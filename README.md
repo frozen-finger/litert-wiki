@@ -22,6 +22,7 @@
 | 模型文件与加载 | [从 FlatBuffers 读懂模型](01-model-format.md) · [加载模型、权重与内部 IR](02-load-model-ir.md) |
 | InterpreterBuilder | [（一）创建 Interpreter 和运行时子图](03-interpreter-builder.md) · [（二）Tensor、权重与量化](03b-interpreter-tensors.md) · [（三）算子节点、Signature 与构建收尾](03c-interpreter-nodes.md) |
 | Interpreter 执行 | [（一）Resolver、Registration 与 ABS](04-resolver-delegate.md) · [（二）Prepare、内存分配与动态 Invoke](04b-interpreter-prepare.md) · [（三）从 Invoke 到输出可读](04f-interpreter-invoke.md) · [（四）StableHLO Composite 展开](04g-interpreter-composite.md) |
+| Interpreter 内存管理 | [（一）Tensor 与 MemoryPlanner](04h-memory-planner.md) · [（二）Arena 布局与 Buffer](04i-memory-arena.md) · [（三）原地共享与动态分配](04j-memory-execution.md) |
 | Delegate | [（一）创建、应用与执行资源](04c-delegate-setup.md) · [（二）XNNPACK 如何选点与展开权重](04d-delegate-xnnpack.md) · [（三）图分区、代理节点与状态收尾](04e-delegate-partition.md) |
 | 实验 | [用一个 ADD 串起模型与执行](05-reading-lab.md) |
 
@@ -33,6 +34,8 @@
 - [Interpreter 的 I/O](03-interpreter-builder.md#inputs--outputs-是怎样填进去的)
 - [PrepareOpsStartingAt](04b-interpreter-prepare.md#1-prepareopsstartingat逐个执行计划位置准备)
 - [WHERE：为什么输入形状不变，输出形状却变了](04f-interpreter-invoke.md#4-用-where-看输出怎样在执行时才定形)
+- [Tensor 的地址在哪一步确定，Arena 何时复用](04h-memory-planner.md)
+- [动态输出改变后为什么只重做下游分配](04j-memory-execution.md#5-动态输出为什么只重做下游)
 - [Delegate 的输出什么时候需要回读](04f-interpreter-invoke.md#6-子图成功不等于输出已可由-cpu-读取)
 - [Composite 展开怎样重映射边界 Tensor](04g-interpreter-composite.md#3-replacenodewithsubgraph把分解图接到主图)
 - [图分区的输入、输出和依赖](04e-delegate-partition.md#2-分区边界怎样从依赖关系算出来)
