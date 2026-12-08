@@ -6,6 +6,8 @@
 
 承接 [ABS 的单节点 Prepare](04-resolver-delegate.md#4-以-abs-跟一次-cpu-算子)：ABS 知道自己的输出怎样跟随输入，但不会安排后续节点。这个工作由 Subgraph 完成。跟读时分清 **算子的 Prepare 回调**、**Subgraph 的准备游标**、**内存规划器的分配游标**；两个游标存的是执行计划位置，不是节点或 Tensor 编号。
 
+想沿这条线读具体实现，可接读[内存管理系列](04h-memory-planner.md)：从 `MemoryPlanner` 接口到 Arena 布局，再到 `Invoke` 中的局部重分配。
+
 ## 0. 从 Builder 到 AllocateTensors
 
 [Builder（三）](03c-interpreter-nodes.md)完成后，节点已有 Registration 和张量索引，张量也已有类型、形状等描述，模型只读权重通常已有数据来源；这并不意味着所有运行时张量已有可写地址。C++ 调用顺序通常是「按需 `ResizeInputTensor` → `AllocateTensors` → 取得输入地址并写入 → `Invoke`」。Android Java 的 [`NativeInterpreterWrapper.run`](https://github.com/google-ai-edge/LiteRT/blob/e3c11f0d0e7ec02ecb6fd4ee872d5ee569402f62/tflite/java/src/main/java/org/tensorflow/lite/NativeInterpreterWrapper.java#L239-L281)把尺寸检查、按需分配、写入和执行包在一起，不是跳过分配。动态输出仍可能到 Invoke 才确定。

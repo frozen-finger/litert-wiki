@@ -122,6 +122,8 @@ Eval 先对动态输出按 condition 类型调用上面这段，然后才用 `Se
 - 用 [分配阶段建立的最后使用映射](04b-interpreter-prepare.md#32-分配收尾变量最后使用者被替换节点的临时内存)比较**节点编号**。例如节点 7 产出 T5，节点 2 最后消费它：节点 7 执行完不释放，节点 2 执行完才可以释放。无人消费且非子图输出时，生产者本身也可能是最后使用者。
 - 有数据才释放缓冲，保留 Tensor 槽位和形状描述；下一轮执行仍能按需重建该缓冲。这样释放的是数据，不是改了执行计划。
 
+想看 `ResetAllocationsAfter` 到底删除哪些规划、哪些地址会重新解析，见[内存管理（三）](04j-memory-execution.md#5-动态输出为什么只重做下游)。
+
 ## 6. 子图成功不等于输出已可由 CPU 读取
 
 回到 [Interpreter::Invoke 的尾部](https://github.com/google-ai-edge/LiteRT/blob/e3c11f0d0e7ec02ecb6fd4ee872d5ee569402f62/tflite/core/interpreter.cc#L249-L261)：默认遍历 `outputs()` 里的 **Tensor 编号**。[`EnsureTensorDataIsReadable`](https://github.com/google-ai-edge/LiteRT/blob/e3c11f0d0e7ec02ecb6fd4ee872d5ee569402f62/tflite/core/subgraph.cc#L929-L941)看到 `data_is_stale == true`才校验 Delegate 和有效的 `buffer_handle`，再通过 `TfLiteDelegateCopyFromBufferHandleInternal`做回读。数据已是最新则不复制；复制失败的状态会返回给调用方，不能只凭子图已执行就读取。
